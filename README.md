@@ -1,1 +1,162 @@
-Sample README for testing
+# PERL Raw Query Pattern to ORM Migration Demo
+
+A PERL microservice POC that demonstrates raw query patterns using Supabase REST API. This project serves as the "before" state for demonstrating Devin's ability to migrate from raw queries to ORM-based data access.
+
+## ✅ Phase 1: Complete - Raw Query Patterns (WORKING)
+
+Successfully implemented a working PERL application that demonstrates raw query patterns on:
+- **categories** - Product categories with hierarchical structure
+- **suppliers** - Supplier information  
+- **products** - Product catalog linked to categories and suppliers
+
+**Demonstrated Operations:**
+- ✅ INSERT - Creating records with raw data manipulation
+- ✅ SELECT - Reading data with manual relationship handling
+- ✅ UPDATE - Modifying records with raw queries
+- ✅ DELETE - Removing records
+- ✅ JOINs - Manual relationship traversal (categories, suppliers)
+- ✅ Aggregations - COUNT queries across tables
+
+## Architecture
+
+This POC uses Supabase REST API to demonstrate raw query patterns that are candidates for ORM migration:
+
+- **Raw Pattern**: Manual HTTP requests with hand-crafted query strings
+- **Target Pattern**: ORM with automatic relationship loading and type safety
+
+## Prerequisites
+
+- Perl 5.x (version 5.10 or higher)
+- cpanm (CPAN Minus) for dependency management  
+- Supabase project configured (✅ Complete)
+- Mozilla::CA for SSL certificate verification
+
+## Setup
+
+### 1. Install Perl Dependencies
+
+```bash
+cpanm --installdeps .
+```
+
+Or if you don't have cpanm:
+
+```bash
+curl -L https://cpanmin.us | perl - --sudo App::cpanminus
+cpanm --installdeps .
+```
+
+### 2. Configure Supabase Connection
+
+The `.env` file is already configured with your Supabase credentials:
+- `SUPABASE_URL`: Your project URL
+- `SUPABASE_KEY`: Anon/public API key
+
+### 3. Run the Demo
+
+```bash
+./start.sh
+```
+
+This will execute `test_supabase_api.pl` which demonstrates all raw query patterns.
+
+## Project Structure
+
+```
+.
+├── README.md                # Project documentation
+├── README_SETUP.md          # Setup notes and approach decisions
+├── cpanfile                 # Perl dependencies
+├── .env                     # Supabase credentials (configured)
+├── .env.example             # Environment template
+├── .gitignore               # Git patterns
+├── lib/
+│   ├── SupabaseClient.pm    # Raw query client (before ORM)
+│   └── DBConfig.pm          # Postgres config (alternative)
+├── test_supabase_api.pl     # Raw query demo (WORKING)
+├── test_db.pl               # Direct Postgres version (backup)
+└── start.sh                 # Run demo
+```
+
+## Database Tables Used
+
+### categories
+- `id` (UUID, primary key)
+- `name` (text, unique)
+- `description` (text, nullable)
+- `parent_category_id` (UUID, nullable, self-reference)
+- `created_at`, `updated_at` (timestamps)
+
+### suppliers
+- `id` (UUID, primary key)
+- `name` (text)
+- `contact_name`, `email`, `phone` (text, nullable)
+- `address`, `city`, `state`, `zip_code` (text, nullable)
+- `created_at`, `updated_at` (timestamps)
+
+### products
+- `id` (UUID, primary key)
+- `name` (text)
+- `description` (text, nullable)
+- `sku` (text, unique)
+- `price`, `cost` (numeric)
+- `category_id` (UUID, foreign key to categories)
+- `supplier_id` (UUID, foreign key to suppliers)
+- `created_at`, `updated_at` (timestamps)
+
+## Raw Query Patterns Demonstrated
+
+The `test_supabase_api.pl` script demonstrates problematic patterns ready for ORM migration:
+
+1. **Manual INSERT** - Hand-crafting insert payloads
+2. **Manual SELECT with JOINs** - String-based relationship queries  
+3. **Manual UPDATE** - Building filter strings manually
+4. **Manual DELETE** - Raw filter construction
+5. **Manual Aggregations** - Counting across tables with raw queries
+
+**Pain Points (Candidates for ORM Migration):**
+- No type safety
+- Manual relationship handling
+- String-based query construction
+- Error-prone filter building
+- No automatic validation
+- Repetitive CRUD boilerplate
+
+## ✅ Current Status
+
+Phase 1 is **COMPLETE** and **WORKING**. The application successfully demonstrates:
+
+- Raw query patterns accessing Supabase
+- All CRUD operations functioning
+- Relationship traversal (manual JOINs)
+- Data aggregation (COUNT queries)
+- Ready for ORM migration by Devin
+
+## 🚀 What's Next (Phase 2)
+
+Expand to a full microservice architecture:
+
+1. **Service Layer Pattern**
+   - Create `ProductService.pm`, `CategoryService.pm`, `SupplierService.pm`
+   - Encapsulate business logic
+   - Add validation and error handling
+
+2. **REST API Layer**
+   - Add web framework (Mojolicious or Dancer2)
+   - Implement RESTful endpoints
+   - Request/response handling
+   - API documentation
+
+3. **Ready for Devin Migration**
+   - Well-structured codebase
+   - Clear separation of concerns
+   - Perfect candidate for ORM migration demonstration
+
+## For Devin Demo
+
+This POC provides:
+- **Clear "before" state**: Raw query patterns with pain points
+- **Real database**: Working Supabase connection
+- **Realistic scope**: 3 tables with relationships
+- **Migration path**: Easy to identify ORM opportunities
+- **Testable**: Working demo to verify migration success

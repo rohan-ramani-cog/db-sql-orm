@@ -1,0 +1,14 @@
+# Perl local dependencies
+local/
+.carton/
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db

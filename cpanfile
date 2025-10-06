@@ -1,0 +1,7 @@
+requires 'DBI', '>= 1.643';
+requires 'DBD::Pg', '>= 3.14.0';
+requires 'Try::Tiny', '>= 0.30';
+requires 'Data::Dumper', '>= 2.154';
+requires 'LWP::UserAgent', '>= 6.0';
+requires 'JSON', '>= 4.0';
+requires 'HTTP::Request', '>= 6.0';
