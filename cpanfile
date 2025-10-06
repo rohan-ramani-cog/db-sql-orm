@@ -5,3 +5,4 @@ requires 'Data::Dumper', '>= 2.154';
 requires 'LWP::UserAgent', '>= 6.0';
 requires 'JSON', '>= 4.0';
 requires 'HTTP::Request', '>= 6.0';
+requires 'Mojolicious::Lite', '>= 9.0';

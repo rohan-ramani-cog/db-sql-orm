@@ -2,9 +2,14 @@
 
 A PERL microservice POC that demonstrates raw query patterns using Supabase REST API. This project serves as the "before" state for demonstrating Devin's ability to migrate from raw queries to ORM-based data access.
 
-## ✅ Phase 1: Complete - Raw Query Patterns (WORKING)
+## ✅ Phase 1 Complete: Raw Query Patterns + Web UI (WORKING)
 
-Successfully implemented a working PERL application that demonstrates raw query patterns on:
+Successfully implemented a working PERL application with:
+- **Interactive Web UI** - Browser-based interface for managing data
+- **RESTful API** - Backend with raw query patterns
+- **Raw Query Client** - Direct Supabase API calls
+
+**Database Tables:**
 - **categories** - Product categories with hierarchical structure
 - **suppliers** - Supplier information  
 - **products** - Product catalog linked to categories and suppliers
@@ -16,6 +21,7 @@ Successfully implemented a working PERL application that demonstrates raw query 
 - ✅ DELETE - Removing records
 - ✅ JOINs - Manual relationship traversal (categories, suppliers)
 - ✅ Aggregations - COUNT queries across tables
+- ✅ Web Interface - Visual data management
 
 ## Architecture
 
@@ -54,11 +60,17 @@ The `.env` file is already configured with your Supabase credentials:
 
 ### 3. Run the Demo
 
+**Option A: Web UI (Recommended)**
+```bash
+./start_web.sh
+```
+Then open your browser to http://localhost:3000
+
+**Option B: Command Line Demo**
 ```bash
 ./start.sh
 ```
-
-This will execute `test_supabase_api.pl` which demonstrates all raw query patterns.
+This executes `test_supabase_api.pl` which demonstrates all raw query patterns in the terminal.
 
 ## Project Structure
 
@@ -66,6 +78,7 @@ This will execute `test_supabase_api.pl` which demonstrates all raw query patter
 .
 ├── README.md                # Project documentation
 ├── README_SETUP.md          # Setup notes and approach decisions
+├── DEMO_COMPLETE.md         # Phase 1 completion summary
 ├── cpanfile                 # Perl dependencies
 ├── .env                     # Supabase credentials (configured)
 ├── .env.example             # Environment template
@@ -73,9 +86,11 @@ This will execute `test_supabase_api.pl` which demonstrates all raw query patter
 ├── lib/
 │   ├── SupabaseClient.pm    # Raw query client (before ORM)
 │   └── DBConfig.pm          # Postgres config (alternative)
-├── test_supabase_api.pl     # Raw query demo (WORKING)
-├── test_db.pl               # Direct Postgres version (backup)
-└── start.sh                 # Run demo
+├── app.pl                   # Web UI + REST API ⭐ NEW
+├── start_web.sh             # Start web server ⭐ NEW
+├── start.sh                 # Run CLI demo
+├── test_supabase_api.pl     # Raw query demo (CLI)
+└── test_db.pl               # Direct Postgres version (backup)
 ```
 
 ## Database Tables Used
