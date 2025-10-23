@@ -1,13 +1,13 @@
-# PERL Raw Query Pattern to ORM Migration Demo
+# PERL ORM Migration Demo - DBIx::Class
 
-A PERL microservice POC that demonstrates raw query patterns using Supabase REST API. This project serves as the "before" state for demonstrating Devin's ability to migrate from raw queries to ORM-based data access.
+A PERL microservice that demonstrates migration from raw query patterns to ORM-based data access using DBIx::Class. This project showcases the transformation from manual SQL and REST API calls to clean, maintainable ORM operations.
 
-## ✅ Phase 1 Complete: Raw Query Patterns + Web UI (WORKING)
+## ✅ Phase 2 Complete: ORM Migration (WORKING)
 
-Successfully implemented a working PERL application with:
-- **Interactive Web UI** - Browser-based interface for managing data
-- **RESTful API** - Backend with raw query patterns
-- **Raw Query Client** - Direct Supabase API calls
+Successfully migrated from raw queries to DBIx::Class ORM:
+- **DBIx::Class Schema** - Auto-generated schema classes with relationship definitions
+- **ORM-based API** - Clean data access layer with automatic relationship handling
+- **Type Safety** - Proper data validation and type handling
 
 **Database Tables:**
 - **categories** - Product categories with hierarchical structure
@@ -15,20 +15,21 @@ Successfully implemented a working PERL application with:
 - **products** - Product catalog linked to categories and suppliers
 
 **Demonstrated Operations:**
-- ✅ INSERT - Creating records with raw data manipulation
-- ✅ SELECT - Reading data with manual relationship handling
-- ✅ UPDATE - Modifying records with raw queries
-- ✅ DELETE - Removing records
-- ✅ JOINs - Manual relationship traversal (categories, suppliers)
-- ✅ Aggregations - COUNT queries across tables
-- ✅ Web Interface - Visual data management
+- ✅ INSERT - Creating records using ORM create() method
+- ✅ SELECT - Reading data with automatic relationship prefetching
+- ✅ UPDATE - Modifying records with ORM update() method
+- ✅ DELETE - Removing records with ORM delete() method
+- ✅ Relationships - Automatic JOIN handling via belongs_to/has_many
+- ✅ Prefetch - Efficient data loading to avoid N+1 queries
+- ✅ Web Interface - Visual data management with ORM backend
 
 ## Architecture
 
-This POC uses Supabase REST API to demonstrate raw query patterns that are candidates for ORM migration:
+This application uses DBIx::Class ORM to demonstrate modern data access patterns:
 
-- **Raw Pattern**: Manual HTTP requests with hand-crafted query strings
-- **Target Pattern**: ORM with automatic relationship loading and type safety
+- **ORM Pattern**: DBIx::Class with automatic relationship loading and type safety
+- **Schema Layer**: Auto-generated schema classes from database structure
+- **Data Access**: Clean, maintainable code with automatic SQL generation
 
 ## Prerequisites
 
@@ -77,20 +78,24 @@ This executes `test_supabase_api.pl` which demonstrates all raw query patterns i
 ```
 .
 ├── README.md                # Project documentation
-├── README_SETUP.md          # Setup notes and approach decisions
-├── DEMO_COMPLETE.md         # Phase 1 completion summary
-├── cpanfile                 # Perl dependencies
-├── .env                     # Supabase credentials (configured)
-├── .env.example             # Environment template
-├── .gitignore               # Git patterns
+├── cpanfile                 # Perl dependencies (includes DBIx::Class)
+├── .env                     # Database credentials
 ├── lib/
-│   ├── SupabaseClient.pm    # Raw query client (before ORM)
-│   └── DBConfig.pm          # Postgres config (alternative)
-├── app.pl                   # Web UI + REST API ⭐ NEW
-├── start_web.sh             # Start web server ⭐ NEW
-├── start.sh                 # Run CLI demo
-├── test_supabase_api.pl     # Raw query demo (CLI)
-└── test_db.pl               # Direct Postgres version (backup)
+│   ├── MyApp/
+│   │   ├── DB.pm           # DBIx::Class connection module ⭐ NEW
+│   │   └── Schema/         # ORM schema classes ⭐ NEW
+│   │       ├── Schema.pm   # Main schema class
+│   │       └── Result/     # Table result classes
+│   │           ├── Category.pm
+│   │           ├── Supplier.pm
+│   │           └── Product.pm
+│   ├── SupabaseClient.pm   # Legacy REST API client (kept for reference)
+│   └── DBConfig.pm         # Legacy direct SQL (kept for reference)
+├── app.pl                  # Web UI + REST API (migrated to ORM) ⭐ UPDATED
+├── test_orm.pl             # ORM feature demonstration ⭐ NEW
+├── test_db.pl              # Migrated to use ORM ⭐ UPDATED
+├── test_supabase_api.pl    # Legacy REST demo (kept as "before" example)
+└── start_web.sh            # Start web server
 ```
 
 ## Database Tables Used
@@ -119,59 +124,57 @@ This executes `test_supabase_api.pl` which demonstrates all raw query patterns i
 - `supplier_id` (UUID, foreign key to suppliers)
 - `created_at`, `updated_at` (timestamps)
 
-## Raw Query Patterns Demonstrated
+## ORM Benefits Achieved
 
-The `test_supabase_api.pl` script demonstrates problematic patterns ready for ORM migration:
+The migration from raw queries to DBIx::Class ORM provides:
 
-1. **Manual INSERT** - Hand-crafting insert payloads
-2. **Manual SELECT with JOINs** - String-based relationship queries  
-3. **Manual UPDATE** - Building filter strings manually
-4. **Manual DELETE** - Raw filter construction
-5. **Manual Aggregations** - Counting across tables with raw queries
-
-**Pain Points (Candidates for ORM Migration):**
-- No type safety
-- Manual relationship handling
-- String-based query construction
-- Error-prone filter building
-- No automatic validation
-- Repetitive CRUD boilerplate
+1. **Type Safety** - Proper data validation and type handling
+2. **Automatic Relationships** - belongs_to/has_many relationships eliminate manual JOINs
+3. **Clean Code** - Declarative queries instead of SQL strings
+4. **Prefetch Optimization** - Efficient data loading to avoid N+1 queries
+5. **Maintainability** - Schema changes propagate automatically
+6. **Error Handling** - Better error messages and debugging
 
 ## ✅ Current Status
 
-Phase 1 is **COMPLETE** and **WORKING**. The application successfully demonstrates:
+Phase 2 is **COMPLETE** and **WORKING**. The application successfully demonstrates:
 
-- Raw query patterns accessing Supabase
-- All CRUD operations functioning
-- Relationship traversal (manual JOINs)
-- Data aggregation (COUNT queries)
-- Ready for ORM migration by Devin
+- DBIx::Class ORM integration
+- All CRUD operations using ORM
+- Automatic relationship handling
+- Clean, maintainable code
+- Type-safe data access
 
-## 🚀 What's Next (Phase 2)
+## Testing the Application
 
-Expand to a full microservice architecture:
+Run the ORM demonstration script:
+```bash
+./test_orm.pl
+```
 
-1. **Service Layer Pattern**
-   - Create `ProductService.pm`, `CategoryService.pm`, `SupplierService.pm`
-   - Encapsulate business logic
-   - Add validation and error handling
+Run the migrated test script:
+```bash
+./test_db.pl
+```
 
-2. **REST API Layer**
-   - Add web framework (Mojolicious or Dancer2)
-   - Implement RESTful endpoints
-   - Request/response handling
-   - API documentation
+Start the web application:
+```bash
+./start_web.sh
+```
+Then open your browser to http://localhost:3000
 
-3. **Ready for Devin Migration**
-   - Well-structured codebase
-   - Clear separation of concerns
-   - Perfect candidate for ORM migration demonstration
+## Migration Details
 
-## For Devin Demo
+This project demonstrates a complete migration from raw queries to ORM:
 
-This POC provides:
-- **Clear "before" state**: Raw query patterns with pain points
-- **Real database**: Working Supabase connection
-- **Realistic scope**: 3 tables with relationships
-- **Migration path**: Easy to identify ORM opportunities
-- **Testable**: Working demo to verify migration success
+**Before (Raw Queries):**
+- Manual SQL with string concatenation
+- REST API calls with hand-crafted query strings
+- Manual JOIN syntax and relationship handling
+- Error-prone filter construction
+
+**After (DBIx::Class ORM):**
+- Declarative schema with relationship definitions
+- Automatic SQL generation
+- Type-safe queries with compile-time checking
+- Clean, maintainable code with automatic relationship loading

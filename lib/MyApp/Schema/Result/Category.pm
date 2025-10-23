@@ -1,0 +1,44 @@
+package MyApp::Schema::Result::Category;
+use strict;
+use warnings;
+use base 'DBIx::Class::Core';
+
+__PACKAGE__->load_components('InflateColumn::DateTime');
+__PACKAGE__->table('categories');
+__PACKAGE__->add_columns(
+    'id',
+    { data_type => 'uuid', is_nullable => 0 },
+    'name',
+    { data_type => 'text', is_nullable => 0 },
+    'description',
+    { data_type => 'text', is_nullable => 1 },
+    'parent_category_id',
+    { data_type => 'uuid', is_nullable => 1 },
+    'created_at',
+    { data_type => 'timestamp with time zone', is_nullable => 1 },
+    'updated_at',
+    { data_type => 'timestamp with time zone', is_nullable => 1 },
+);
+
+__PACKAGE__->set_primary_key('id');
+__PACKAGE__->add_unique_constraint('categories_name_key', ['name']);
+
+__PACKAGE__->has_many(
+    'products',
+    'MyApp::Schema::Result::Product',
+    { 'foreign.category_id' => 'self.id' }
+);
+
+__PACKAGE__->might_have(
+    'parent_category',
+    'MyApp::Schema::Result::Category',
+    { 'foreign.id' => 'self.parent_category_id' }
+);
+
+__PACKAGE__->has_many(
+    'child_categories',
+    'MyApp::Schema::Result::Category',
+    { 'foreign.parent_category_id' => 'self.id' }
+);
+
+1;
