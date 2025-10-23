@@ -147,25 +147,20 @@ Phase 1 is **COMPLETE** and **WORKING**. The application successfully demonstrat
 - Data aggregation (COUNT queries)
 - Ready for ORM migration by Devin
 
-## 🚀 What's Next (Phase 2)
+## 🚀 Phase 2: Java Spring Boot Migration (In Progress)
 
-Expand to a full microservice architecture:
+Java Spring Boot implementation is being developed in the `java/` directory:
+- **Build Tool**: Maven (with wrapper - no installation needed)
+- **Java Version**: 17
+- **Framework**: Spring Boot 3.x with Spring Data JPA
+- **Target**: Replace raw query patterns with ORM-based data access
 
-1. **Service Layer Pattern**
-   - Create `ProductService.pm`, `CategoryService.pm`, `SupplierService.pm`
-   - Encapsulate business logic
-   - Add validation and error handling
+See `java/README.md` for build and run instructions.
 
-2. **REST API Layer**
-   - Add web framework (Mojolicious or Dancer2)
-   - Implement RESTful endpoints
-   - Request/response handling
-   - API documentation
-
-3. **Ready for Devin Migration**
-   - Well-structured codebase
-   - Clear separation of concerns
-   - Perfect candidate for ORM migration demonstration
+**Migration Progress:**
+- ✅ TICKET-1: Project setup complete
+- ⏳ TICKET-2: Configuration migration (next)
+- ⏳ TICKET-3-11: Data layer, business logic, REST API, web UI, and testing
 
 ## For Devin Demo
 
