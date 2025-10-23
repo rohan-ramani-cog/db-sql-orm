@@ -3,123 +3,212 @@
 use Mojolicious::Lite -signatures;
 use lib 'lib';
 use lib "$ENV{HOME}/perl5/lib/perl5";
-use SupabaseClient;
+use MyApp::DB;
 use Try::Tiny;
 
-# Initialize Supabase client
-my $client = SupabaseClient->new();
+my $db = MyApp::DB->new();
 
 # Home page with UI
 get '/' => sub ($c) {
     $c->render(template => 'index');
 };
 
-# Get all products (with categories and suppliers)
 get '/api/products' => sub ($c) {
     try {
-        my $products = $client->select(
-            'products',
-            'id,name,sku,price,cost,description,categories(id,name),suppliers(id,name)',
-            'order=name.asc&limit=100'
-        );
+        my @products = $db->schema->resultset('Product')->search(
+            {},
+            {
+                prefetch => ['category', 'supplier'],
+                order_by => 'name',
+                rows => 100
+            }
+        )->all;
+        
+        my $products = [map {
+            {
+                id => $_->id,
+                name => $_->name,
+                sku => $_->sku,
+                price => $_->price,
+                cost => $_->cost,
+                description => $_->description,
+                categories => { id => $_->category->id, name => $_->category->name },
+                suppliers => { id => $_->supplier->id, name => $_->supplier->name }
+            }
+        } @products];
+        
         $c->render(json => { success => 1, data => $products });
     } catch {
         $c->render(json => { success => 0, error => $_ }, status => 500);
     };
 };
 
-# Get all categories
 get '/api/categories' => sub ($c) {
     try {
-        my $categories = $client->select('categories', 'id,name,description', 'order=name.asc');
+        my @categories = $db->schema->resultset('Category')->search(
+            {},
+            { order_by => 'name' }
+        )->all;
+        
+        my $categories = [map {
+            {
+                id => $_->id,
+                name => $_->name,
+                description => $_->description
+            }
+        } @categories];
+        
         $c->render(json => { success => 1, data => $categories });
     } catch {
         $c->render(json => { success => 0, error => $_ }, status => 500);
     };
 };
 
-# Get all suppliers
 get '/api/suppliers' => sub ($c) {
     try {
-        my $suppliers = $client->select('suppliers', 'id,name,contact_name,email,phone,city,state', 'order=name.asc');
+        my @suppliers = $db->schema->resultset('Supplier')->search(
+            {},
+            { order_by => 'name' }
+        )->all;
+        
+        my $suppliers = [map {
+            {
+                id => $_->id,
+                name => $_->name,
+                contact_name => $_->contact_name,
+                email => $_->email,
+                phone => $_->phone,
+                city => $_->city,
+                state => $_->state
+            }
+        } @suppliers];
+        
         $c->render(json => { success => 1, data => $suppliers });
     } catch {
         $c->render(json => { success => 0, error => $_ }, status => 500);
     };
 };
 
-# Create new product
 post '/api/products' => sub ($c) {
     try {
         my $data = $c->req->json;
-        my $product = $client->insert('products', $data);
-        $c->render(json => { success => 1, data => $product->[0] });
+        my $product = $db->schema->resultset('Product')->create($data);
+        
+        my $result = {
+            id => $product->id,
+            name => $product->name,
+            sku => $product->sku,
+            price => $product->price,
+            cost => $product->cost,
+            description => $product->description,
+            category_id => $product->category_id,
+            supplier_id => $product->supplier_id
+        };
+        
+        $c->render(json => { success => 1, data => $result });
     } catch {
         $c->render(json => { success => 0, error => $_ }, status => 500);
     };
 };
 
-# Create new category
 post '/api/categories' => sub ($c) {
     try {
         my $data = $c->req->json;
-        my $category = $client->insert('categories', $data);
-        $c->render(json => { success => 1, data => $category->[0] });
+        my $category = $db->schema->resultset('Category')->create($data);
+        
+        my $result = {
+            id => $category->id,
+            name => $category->name,
+            description => $category->description
+        };
+        
+        $c->render(json => { success => 1, data => $result });
     } catch {
         $c->render(json => { success => 0, error => $_ }, status => 500);
     };
 };
 
-# Create new supplier
 post '/api/suppliers' => sub ($c) {
     try {
         my $data = $c->req->json;
-        my $supplier = $client->insert('suppliers', $data);
-        $c->render(json => { success => 1, data => $supplier->[0] });
+        my $supplier = $db->schema->resultset('Supplier')->create($data);
+        
+        my $result = {
+            id => $supplier->id,
+            name => $supplier->name,
+            contact_name => $supplier->contact_name,
+            email => $supplier->email,
+            phone => $supplier->phone,
+            city => $supplier->city,
+            state => $supplier->state
+        };
+        
+        $c->render(json => { success => 1, data => $result });
     } catch {
         $c->render(json => { success => 0, error => $_ }, status => 500);
     };
 };
 
-# Update product
 put '/api/products/:id' => sub ($c) {
     try {
         my $id = $c->param('id');
         my $data = $c->req->json;
-        my $product = $client->update('products', $data, "id=eq.$id");
-        $c->render(json => { success => 1, data => $product->[0] });
+        
+        my $product = $db->schema->resultset('Product')->find($id);
+        die "Product not found" unless $product;
+        
+        $product->update($data);
+        
+        my $result = {
+            id => $product->id,
+            name => $product->name,
+            sku => $product->sku,
+            price => $product->price,
+            cost => $product->cost,
+            description => $product->description,
+            category_id => $product->category_id,
+            supplier_id => $product->supplier_id
+        };
+        
+        $c->render(json => { success => 1, data => $result });
     } catch {
         $c->render(json => { success => 0, error => $_ }, status => 500);
     };
 };
 
-# Delete product
 del '/api/products/:id' => sub ($c) {
     try {
         my $id = $c->param('id');
-        $client->delete('products', "id=eq.$id");
+        my $product = $db->schema->resultset('Product')->find($id);
+        die "Product not found" unless $product;
+        
+        $product->delete;
         $c->render(json => { success => 1 });
     } catch {
         $c->render(json => { success => 0, error => $_ }, status => 500);
     };
 };
 
-# Delete category
 del '/api/categories/:id' => sub ($c) {
     try {
         my $id = $c->param('id');
-        $client->delete('categories', "id=eq.$id");
+        my $category = $db->schema->resultset('Category')->find($id);
+        die "Category not found" unless $category;
+        
+        $category->delete;
         $c->render(json => { success => 1 });
     } catch {
         $c->render(json => { success => 0, error => $_ }, status => 500);
     };
 };
 
-# Delete supplier
 del '/api/suppliers/:id' => sub ($c) {
     try {
         my $id = $c->param('id');
-        $client->delete('suppliers', "id=eq.$id");
+        my $supplier = $db->schema->resultset('Supplier')->find($id);
+        die "Supplier not found" unless $supplier;
+        
+        $supplier->delete;
         $c->render(json => { success => 1 });
     } catch {
         $c->render(json => { success => 0, error => $_ }, status => 500);
