@@ -12,3 +12,10 @@ local/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Java build artifacts
+target/
+.classpath
+.project
+.settings/
+*.iml
