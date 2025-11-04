@@ -1,13 +1,13 @@
-# PERL Raw Query Pattern to ORM Migration Demo
+# PERL ORM-Based Data Access Demo
 
-A PERL microservice POC that demonstrates raw query patterns using Supabase REST API. This project serves as the "before" state for demonstrating Devin's ability to migrate from raw queries to ORM-based data access.
+A PERL microservice POC demonstrating modern ORM-based data access using DBIx::Class. This project successfully migrated from raw query patterns to a robust, type-safe ORM architecture.
 
-## ✅ Phase 1 Complete: Raw Query Patterns + Web UI (WORKING)
+## ✅ ORM Migration Complete: DBIx::Class + Web UI (WORKING)
 
 Successfully implemented a working PERL application with:
 - **Interactive Web UI** - Browser-based interface for managing data
-- **RESTful API** - Backend with raw query patterns
-- **Raw Query Client** - Direct Supabase API calls
+- **RESTful API** - Backend using DBIx::Class ORM
+- **ORM Data Access** - Type-safe, relationship-aware queries
 
 **Database Tables:**
 - **categories** - Product categories with hierarchical structure
@@ -15,27 +15,30 @@ Successfully implemented a working PERL application with:
 - **products** - Product catalog linked to categories and suppliers
 
 **Demonstrated Operations:**
-- ✅ INSERT - Creating records with raw data manipulation
-- ✅ SELECT - Reading data with manual relationship handling
-- ✅ UPDATE - Modifying records with raw queries
-- ✅ DELETE - Removing records
-- ✅ JOINs - Manual relationship traversal (categories, suppliers)
-- ✅ Aggregations - COUNT queries across tables
+- ✅ INSERT - Creating records with ORM ->create()
+- ✅ SELECT - Reading data with automatic relationship loading
+- ✅ UPDATE - Modifying records with ORM ->update()
+- ✅ DELETE - Removing records with ORM ->delete()
+- ✅ JOINs - Automatic relationship traversal via prefetch
+- ✅ Aggregations - COUNT queries using ORM ->count()
 - ✅ Web Interface - Visual data management
 
 ## Architecture
 
-This POC uses Supabase REST API to demonstrate raw query patterns that are candidates for ORM migration:
+This POC uses DBIx::Class ORM for type-safe, relationship-aware data access:
 
-- **Raw Pattern**: Manual HTTP requests with hand-crafted query strings
-- **Target Pattern**: ORM with automatic relationship loading and type safety
+- **ORM Layer**: DBIx::Class with auto-generated schema classes
+- **Connection Module**: MyApp::DB for database connection management
+- **Schema Classes**: Auto-mapped from PostgreSQL database structure
+- **Relationships**: Automatic JOIN handling via belongs_to/has_many
+- **Type Safety**: Column-level type definitions and validation
 
 ## Prerequisites
 
 - Perl 5.x (version 5.10 or higher)
 - cpanm (CPAN Minus) for dependency management  
-- Supabase project configured (✅ Complete)
-- Mozilla::CA for SSL certificate verification
+- PostgreSQL database (Supabase or local)
+- DBIx::Class and related ORM dependencies
 
 ## Setup
 
@@ -52,11 +55,14 @@ curl -L https://cpanmin.us | perl - --sudo App::cpanminus
 cpanm --installdeps .
 ```
 
-### 2. Configure Supabase Connection
+### 2. Configure Database Connection
 
-The `.env` file is already configured with your Supabase credentials:
-- `SUPABASE_URL`: Your project URL
-- `SUPABASE_KEY`: Anon/public API key
+The `.env` file is already configured with your PostgreSQL credentials:
+- `DB_HOST`: PostgreSQL host
+- `DB_PORT`: PostgreSQL port (default: 5432)
+- `DB_NAME`: Database name
+- `DB_USER`: Database user
+- `DB_PASSWORD`: Database password
 
 ### 3. Run the Demo
 
@@ -66,31 +72,41 @@ The `.env` file is already configured with your Supabase credentials:
 ```
 Then open your browser to http://localhost:3000
 
-**Option B: Command Line Demo**
+**Option B: Command Line Demo - DBIx::Class**
 ```bash
-./start.sh
+perl test_db.pl
 ```
-This executes `test_supabase_api.pl` which demonstrates all raw query patterns in the terminal.
+This demonstrates DBIx::Class ORM operations in the terminal.
+
+**Option C: ORM Feature Demo**
+```bash
+perl test_orm.pl
+```
+This showcases advanced DBIx::Class features including relationships, complex searches, and counting.
 
 ## Project Structure
 
 ```
 .
 ├── README.md                # Project documentation
-├── README_SETUP.md          # Setup notes and approach decisions
-├── DEMO_COMPLETE.md         # Phase 1 completion summary
-├── cpanfile                 # Perl dependencies
-├── .env                     # Supabase credentials (configured)
-├── .env.example             # Environment template
+├── cpanfile                 # Perl dependencies (with DBIx::Class)
+├── .env                     # Database credentials (configured)
 ├── .gitignore               # Git patterns
 ├── lib/
-│   ├── SupabaseClient.pm    # Raw query client (before ORM)
-│   └── DBConfig.pm          # Postgres config (alternative)
-├── app.pl                   # Web UI + REST API ⭐ NEW
-├── start_web.sh             # Start web server ⭐ NEW
-├── start.sh                 # Run CLI demo
-├── test_supabase_api.pl     # Raw query demo (CLI)
-└── test_db.pl               # Direct Postgres version (backup)
+│   ├── MyApp/
+│   │   ├── DB.pm            # Database connection module ⭐ ORM
+│   │   └── Schema/          # DBIx::Class schema ⭐ ORM
+│   │       ├── Schema.pm    # Main schema class
+│   │       └── Result/      # Table result classes
+│   │           ├── Category.pm    # Categories table
+│   │           ├── Product.pm     # Products table
+│   │           └── Supplier.pm    # Suppliers table
+│   ├── SupabaseClient.pm    # Legacy REST API client
+│   └── DBConfig.pm          # Legacy direct connection
+├── app.pl                   # Web UI + REST API (DBIx::Class) ⭐ ORM
+├── start_web.sh             # Start web server
+├── test_db.pl               # DBIx::Class ORM demo (CLI) ⭐ ORM
+└── test_orm.pl              # Advanced ORM features demo ⭐ NEW
 ```
 
 ## Database Tables Used
@@ -119,59 +135,60 @@ This executes `test_supabase_api.pl` which demonstrates all raw query patterns i
 - `supplier_id` (UUID, foreign key to suppliers)
 - `created_at`, `updated_at` (timestamps)
 
-## Raw Query Patterns Demonstrated
+## DBIx::Class ORM Features Demonstrated
 
-The `test_supabase_api.pl` script demonstrates problematic patterns ready for ORM migration:
+The `test_db.pl` and `test_orm.pl` scripts demonstrate modern ORM patterns:
 
-1. **Manual INSERT** - Hand-crafting insert payloads
-2. **Manual SELECT with JOINs** - String-based relationship queries  
-3. **Manual UPDATE** - Building filter strings manually
-4. **Manual DELETE** - Raw filter construction
-5. **Manual Aggregations** - Counting across tables with raw queries
+1. **ORM INSERT** - Type-safe record creation with ->create()
+2. **ORM SELECT with JOINs** - Automatic relationship loading via prefetch
+3. **ORM UPDATE** - Object-oriented updates with ->update()
+4. **ORM DELETE** - Simple record deletion with ->delete()
+5. **ORM Aggregations** - Counting and searching with ->count() and ->search()
+6. **Complex Queries** - Advanced search conditions and ordering
 
-**Pain Points (Candidates for ORM Migration):**
-- No type safety
-- Manual relationship handling
-- String-based query construction
-- Error-prone filter building
-- No automatic validation
-- Repetitive CRUD boilerplate
+**ORM Benefits:**
+- ✅ Full type safety with column definitions
+- ✅ Automatic relationship handling (belongs_to, has_many)
+- ✅ Object-oriented query construction
+- ✅ Built-in validation and error handling
+- ✅ Reduced boilerplate code
+- ✅ Database-agnostic queries
 
 ## ✅ Current Status
 
-Phase 1 is **COMPLETE** and **WORKING**. The application successfully demonstrates:
+ORM Migration is **COMPLETE** and **WORKING**. The application successfully demonstrates:
 
-- Raw query patterns accessing Supabase
-- All CRUD operations functioning
-- Relationship traversal (manual JOINs)
-- Data aggregation (COUNT queries)
-- Ready for ORM migration by Devin
+- DBIx::Class ORM-based data access
+- All CRUD operations via ORM
+- Automatic relationship handling (prefetch, belongs_to, has_many)
+- Type-safe queries and updates
+- Clean separation between data layer and business logic
 
-## 🚀 What's Next (Phase 2)
+## Migration Summary
 
-Expand to a full microservice architecture:
+Successfully migrated from raw query patterns to DBIx::Class ORM:
 
-1. **Service Layer Pattern**
-   - Create `ProductService.pm`, `CategoryService.pm`, `SupplierService.pm`
-   - Encapsulate business logic
-   - Add validation and error handling
+1. **Dependencies Added**
+   - DBIx::Class core module
+   - DBIx::Class::Schema::Loader for schema generation
+   - DBIx::Class::InflateColumn::DateTime for timestamp handling
+   - DBIx::Class::TimeStamp for automatic timestamp updates
 
-2. **REST API Layer**
-   - Add web framework (Mojolicious or Dancer2)
-   - Implement RESTful endpoints
-   - Request/response handling
-   - API documentation
+2. **Schema Classes Created**
+   - `lib/MyApp/Schema.pm` - Main schema class
+   - `lib/MyApp/Schema/Result/Category.pm` - Categories with self-reference
+   - `lib/MyApp/Schema/Result/Supplier.pm` - Supplier information
+   - `lib/MyApp/Schema/Result/Product.pm` - Products with FK relationships
 
-3. **Ready for Devin Migration**
-   - Well-structured codebase
-   - Clear separation of concerns
-   - Perfect candidate for ORM migration demonstration
+3. **Code Migrated**
+   - `app.pl` - All routes now use DBIx::Class instead of SupabaseClient
+   - `test_db.pl` - Migrated from raw SQL to ORM operations
+   - `test_orm.pl` - New demonstration of advanced ORM features
 
-## For Devin Demo
+## Testing the Application
 
-This POC provides:
-- **Clear "before" state**: Raw query patterns with pain points
-- **Real database**: Working Supabase connection
-- **Realistic scope**: 3 tables with relationships
-- **Migration path**: Easy to identify ORM opportunities
-- **Testable**: Working demo to verify migration success
+The application provides multiple ways to verify ORM functionality:
+
+- **Web Interface**: `./start_web.sh` and visit http://localhost:3000
+- **Basic ORM Demo**: `perl test_db.pl` - Shows 7 ORM operations
+- **Advanced Features**: `perl test_orm.pl` - Demonstrates complex queries and relationships
