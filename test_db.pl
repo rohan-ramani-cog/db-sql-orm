@@ -4,204 +4,144 @@ use strict;
 use warnings;
 use lib 'lib';
 use lib "$ENV{HOME}/perl5/lib/perl5";
-use DBConfig;
+use MyApp::DB;
 use Data::Dumper;
 use Try::Tiny;
 
 print "=" x 60 . "\n";
-print "PERL Raw SQL Demo - Products, Categories, Suppliers\n";
+print "PERL DBIx::Class ORM Demo - Products, Categories, Suppliers\n";
 print "=" x 60 . "\n\n";
 
-# Initialize database connection
-my $config = DBConfig->new();
-my $dbh = $config->get_connection();
+my $schema = MyApp::DB->connect();
+print "✓ Connected to database using DBIx::Class ORM\n\n";
 
-# Test 1: Create a category using raw SQL INSERT
 print "=" x 60 . "\n";
-print "TEST 1: Creating a category (RAW SQL INSERT)\n";
+print "TEST 1: Creating a category (DBIx::Class ORM)\n";
 print "=" x 60 . "\n";
 
-my $category_id;
+my $category;
 try {
-    my $sql = q{
-        INSERT INTO categories (name, description)
-        VALUES (?, ?)
-        RETURNING id
-    };
+    $category = $schema->resultset('Category')->create({
+        name => 'Electronics',
+        description => 'Electronic devices and accessories',
+    });
     
-    my $sth = $dbh->prepare($sql);
-    $sth->execute('Electronics', 'Electronic devices and accessories');
-    
-    my $row = $sth->fetchrow_hashref;
-    $category_id = $row->{id};
-    
-    print "✓ Category created with ID: $category_id\n";
-    print "  Name: Electronics\n";
-    print "  Description: Electronic devices and accessories\n\n";
+    print "✓ Category created with ID: " . $category->id . "\n";
+    print "  Name: " . $category->name . "\n";
+    print "  Description: " . $category->description . "\n\n";
 } catch {
     print "✗ Failed to create category: $_\n\n";
 };
 
-# Test 2: Create a supplier using raw SQL INSERT
 print "=" x 60 . "\n";
-print "TEST 2: Creating a supplier (RAW SQL INSERT)\n";
+print "TEST 2: Creating a supplier (DBIx::Class ORM)\n";
 print "=" x 60 . "\n";
 
-my $supplier_id;
+my $supplier;
 try {
-    my $sql = q{
-        INSERT INTO suppliers (name, contact_name, email, phone, city, state)
-        VALUES (?, ?, ?, ?, ?, ?)
-        RETURNING id
-    };
+    $supplier = $schema->resultset('Supplier')->create({
+        name => 'TechCorp Supplies',
+        contact_name => 'John Smith',
+        email => 'john@techcorp.com',
+        phone => '555-0123',
+        city => 'San Francisco',
+        state => 'CA',
+    });
     
-    my $sth = $dbh->prepare($sql);
-    $sth->execute(
-        'TechCorp Supplies',
-        'John Smith',
-        'john@techcorp.com',
-        '555-0123',
-        'San Francisco',
-        'CA'
-    );
-    
-    my $row = $sth->fetchrow_hashref;
-    $supplier_id = $row->{id};
-    
-    print "✓ Supplier created with ID: $supplier_id\n";
-    print "  Name: TechCorp Supplies\n";
-    print "  Contact: John Smith\n\n";
+    print "✓ Supplier created with ID: " . $supplier->id . "\n";
+    print "  Name: " . $supplier->name . "\n";
+    print "  Contact: " . $supplier->contact_name . "\n\n";
 } catch {
     print "✗ Failed to create supplier: $_\n\n";
 };
 
-# Test 3: Create a product using raw SQL INSERT with foreign keys
 print "=" x 60 . "\n";
-print "TEST 3: Creating a product (RAW SQL INSERT with FKs)\n";
+print "TEST 3: Creating a product (DBIx::Class ORM with FKs)\n";
 print "=" x 60 . "\n";
 
-my $product_id;
-if ($category_id && $supplier_id) {
+my $product;
+if ($category && $supplier) {
     try {
-        my $sql = q{
-            INSERT INTO products (name, description, sku, price, cost, category_id, supplier_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            RETURNING id
-        };
+        $product = $schema->resultset('Product')->create({
+            name => 'Wireless Mouse',
+            description => 'Ergonomic wireless mouse with USB receiver',
+            sku => 'MOUSE-001',
+            price => 29.99,
+            cost => 15.50,
+            category_id => $category->id,
+            supplier_id => $supplier->id,
+        });
         
-        my $sth = $dbh->prepare($sql);
-        $sth->execute(
-            'Wireless Mouse',
-            'Ergonomic wireless mouse with USB receiver',
-            'MOUSE-001',
-            29.99,
-            15.50,
-            $category_id,
-            $supplier_id
-        );
-        
-        my $row = $sth->fetchrow_hashref;
-        $product_id = $row->{id};
-        
-        print "✓ Product created with ID: $product_id\n";
-        print "  Name: Wireless Mouse\n";
-        print "  SKU: MOUSE-001\n";
-        print "  Price: \$29.99\n\n";
+        print "✓ Product created with ID: " . $product->id . "\n";
+        print "  Name: " . $product->name . "\n";
+        print "  SKU: " . $product->sku . "\n";
+        print "  Price: \$" . $product->price . "\n\n";
     } catch {
         print "✗ Failed to create product: $_\n\n";
     };
 }
 
-# Test 4: Read product with JOIN to get category and supplier info
 print "=" x 60 . "\n";
-print "TEST 4: Reading product with JOINs (RAW SQL SELECT)\n";
+print "TEST 4: Reading product with relationships (DBIx::Class prefetch)\n";
 print "=" x 60 . "\n";
 
-if ($product_id) {
+if ($product) {
     try {
-        my $sql = q{
-            SELECT 
-                p.id, p.name AS product_name, p.description, p.sku,
-                p.price, p.cost,
-                c.name AS category_name,
-                s.name AS supplier_name,
-                s.contact_name AS supplier_contact
-            FROM products p
-            LEFT JOIN categories c ON p.category_id = c.id
-            LEFT JOIN suppliers s ON p.supplier_id = s.id
-            WHERE p.id = ?
-        };
+        my $product_with_relations = $schema->resultset('Product')->find(
+            { id => $product->id },
+            { prefetch => ['category', 'supplier'] }
+        );
         
-        my $sth = $dbh->prepare($sql);
-        $sth->execute($product_id);
-        
-        my $product = $sth->fetchrow_hashref;
-        
-        if ($product) {
+        if ($product_with_relations) {
             print "✓ Product retrieved:\n";
-            print "  Product: $product->{product_name} ($product->{sku})\n";
-            print "  Description: $product->{description}\n";
-            printf "  Price: \$%.2f\n", $product->{price};
-            printf "  Cost: \$%.2f\n", $product->{cost};
-            print "  Category: $product->{category_name}\n";
-            print "  Supplier: $product->{supplier_name}\n\n";
+            print "  Product: " . $product_with_relations->name . " (" . $product_with_relations->sku . ")\n";
+            print "  Description: " . $product_with_relations->description . "\n";
+            printf "  Price: \$%.2f\n", $product_with_relations->price;
+            printf "  Cost: \$%.2f\n", $product_with_relations->cost;
+            print "  Category: " . $product_with_relations->category->name . "\n";
+            print "  Supplier: " . $product_with_relations->supplier->name . "\n\n";
         }
     } catch {
         print "✗ Failed to read product: $_\n\n";
     };
 }
 
-# Test 5: Update product price using raw SQL UPDATE
 print "=" x 60 . "\n";
-print "TEST 5: Updating product price (RAW SQL UPDATE)\n";
+print "TEST 5: Updating product price (DBIx::Class ORM)\n";
 print "=" x 60 . "\n";
 
-if ($product_id) {
+if ($product) {
     try {
+        my $old_price = $product->price;
         my $new_price = 24.99;
-        my $sql = q{
-            UPDATE products
-            SET price = ?, updated_at = NOW()
-            WHERE id = ?
-            RETURNING price
-        };
-        
-        my $sth = $dbh->prepare($sql);
-        $sth->execute($new_price, $product_id);
-        
-        my $row = $sth->fetchrow_hashref;
+        $product->update({ price => $new_price });
         
         print "✓ Product price updated:\n";
-        print "  Old Price: \$29.99\n";
-        printf "  New Price: \$%.2f\n\n", $row->{price};
+        printf "  Old Price: \$%.2f\n", $old_price;
+        printf "  New Price: \$%.2f\n\n", $product->price;
     } catch {
         print "✗ Failed to update product: $_\n\n";
     };
 }
 
-# Test 6: List all products
 print "=" x 60 . "\n";
-print "TEST 6: Listing all products (RAW SQL SELECT)\n";
+print "TEST 6: Listing all products (DBIx::Class with prefetch)\n";
 print "=" x 60 . "\n";
 
 try {
-    my $sql = q{
-        SELECT 
-            p.name, p.sku, p.price,
-            c.name AS category
-        FROM products p
-        LEFT JOIN categories c ON p.category_id = c.id
-        ORDER BY p.name
-    };
-    
-    my $sth = $dbh->prepare($sql);
-    $sth->execute();
+    my @products = $schema->resultset('Product')->search(
+        {},
+        {
+            prefetch => ['category'],
+            order_by => 'name',
+        }
+    );
     
     my $count = 0;
-    while (my $row = $sth->fetchrow_hashref) {
+    foreach my $p (@products) {
         $count++;
         printf "  %d. %s (%s) - \$%.2f [%s]\n",
-            $count, $row->{name}, $row->{sku}, $row->{price}, $row->{category};
+            $count, $p->name, $p->sku, $p->price, $p->category->name;
     }
     
     print "\n✓ Found $count product(s)\n\n";
@@ -209,38 +149,31 @@ try {
     print "✗ Failed to list products: $_\n\n";
 };
 
-# Test 7: Clean up - Delete the test data
 print "=" x 60 . "\n";
-print "TEST 7: Cleaning up test data (RAW SQL DELETE)\n";
+print "TEST 7: Cleaning up test data (DBIx::Class ORM)\n";
 print "=" x 60 . "\n";
 
-if ($product_id) {
+if ($product) {
     try {
-        my $sql = q{ DELETE FROM products WHERE id = ? };
-        my $sth = $dbh->prepare($sql);
-        $sth->execute($product_id);
+        $product->delete;
         print "✓ Deleted product\n";
     } catch {
         print "✗ Failed to delete product: $_\n";
     };
 }
 
-if ($category_id) {
+if ($category) {
     try {
-        my $sql = q{ DELETE FROM categories WHERE id = ? };
-        my $sth = $dbh->prepare($sql);
-        $sth->execute($category_id);
+        $category->delete;
         print "✓ Deleted category\n";
     } catch {
         print "✗ Failed to delete category: $_\n";
     };
 }
 
-if ($supplier_id) {
+if ($supplier) {
     try {
-        my $sql = q{ DELETE FROM suppliers WHERE id = ? };
-        my $sth = $dbh->prepare($sql);
-        $sth->execute($supplier_id);
+        $supplier->delete;
         print "✓ Deleted supplier\n";
     } catch {
         print "✗ Failed to delete supplier: $_\n";
@@ -250,5 +183,3 @@ if ($supplier_id) {
 print "\n" . "=" x 60 . "\n";
 print "All tests completed!\n";
 print "=" x 60 . "\n";
-
-$config->disconnect($dbh);
